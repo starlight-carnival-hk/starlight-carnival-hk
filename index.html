@@ -7548,6 +7548,22 @@ window.__secondExtraCatalog = (function(){
       });
     }
   });
+  /* 稀有數量對齊主街：主街獎品目錄稀有（rarity 2）共 238 款，
+     按種類分公仔 98、玩具 41、徽章 57、裝飾 42。第二街原本稀有
+     118 款（公仔 48，連原有 28 款入面嘅 10 款；玩具 24、徽章 22、
+     裝飾 24），將每類最高價嘅普通款升做稀有補足差額（共升 120 款），
+     傳說數量不變。plush 目標 88 係擴充部分，連原有 10 款即 98。 */
+  var rareTarget = {plush:88, toy:41, badge:57, decor:42};
+  Object.keys(out).forEach(function(type){
+    var have = out[type].filter(function(en){ return en.tier === "rare"; }).length;
+    var need = rareTarget[type] - have;
+    if (need <= 0) return;
+    out[type].map(function(en, idx){ return {en:en, idx:idx}; })
+      .filter(function(x){ return x.en.tier === "common"; })
+      .sort(function(a, b){ return b.en.price - a.en.price || a.idx - b.idx; })
+      .slice(0, need)
+      .forEach(function(x){ x.en.tier = "rare"; });
+  });
   return out;
 })();
 
